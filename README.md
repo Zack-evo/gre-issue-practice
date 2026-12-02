@@ -1,5 +1,23 @@
 # gre-issue-practice
 
+> **This repository is archived. Development moved to
+> [Zack-evo/typing-practice](https://github.com/Zack-evo/typing-practice).**
+>
+> That repository carries this tool, unchanged in behaviour but with portable
+> paths and an installer, alongside two more practice engines (English Digest
+> and ESL Podcast). Its `gre-issue-practice` command is the same command, and
+> the installed name is unchanged:
+>
+> ```sh
+> git clone https://github.com/Zack-evo/typing-practice.git
+> cd typing-practice && ./install.sh
+> ```
+>
+> The version here is a snapshot from before per-user decks, timed sessions and
+> practice reports were added. It still works; it just will not receive fixes.
+> The essays and topic pool live on in the new repository under the same
+> licences.
+
 Terminal typing practice for the GRE **Analyze an Issue** essay, in the style of
 [`ttyper`](https://github.com/max-niederman/ttyper). Draw a topic, preview one of
 three model essays if you want, then type it out at a comfortable font size.
