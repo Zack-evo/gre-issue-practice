@@ -86,10 +86,18 @@ while true; do
 done
 
 echo
+
+# Resize only when this process is actually running inside kitty. `kitty @`
+# blocks forever waiting on a socket when kitty is installed but is not our
+# terminal, so the check is on the environment, not on the binary.
 font="${GRE_PRACTICE_FONT:-18}"
-if command -v kitty >/dev/null 2>&1; then
-  kitty @ set-font-size "$font" 2>/dev/null || true
-  restore_font() { kitty @ set-font-size 0 2>/dev/null || true; }
+if [ -n "${KITTY_WINDOW_ID:-}" ] && command -v kitty >/dev/null 2>&1; then
+  kitty_remote() {
+    # SIGKILL: the socket read survives SIGTERM.
+    timeout -s KILL 2 kitty @ set-font-size "$1" >/dev/null 2>&1 || true
+  }
+  kitty_remote "$font"
+  restore_font() { kitty_remote 0; }
   trap restore_font EXIT INT TERM
 fi
 

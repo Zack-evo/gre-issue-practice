@@ -460,7 +460,7 @@ HELP = """GRE "Analyze an Issue" typing practice.
 Usage:
   gre-issue-practice [FLAG]   draw a topic (random if FLAG omitted)
   gre-issue-practice -l       list all topics (F=for A=against B=balanced)
-  gre-issue-practice -c       check every paragraph fits one 18 pt screen
+  gre-issue-practice -c       check every paragraph fits one screen
   gre-issue-practice -s       show how many topics have for/against pairs
   gre-issue-practice -h       show this help
 
