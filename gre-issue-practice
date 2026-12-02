@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# GRE "Analyze an Issue" typing practice.
+#
+# Usage:
+#   gre-issue-practice           draw a random topic
+#   gre-issue-practice FLAG      draw a specific topic by 3-digit number (e.g. 042)
+#   gre-issue-practice -l        list all topics (F=for A=against B=balanced)
+#   gre-issue-practice -c        check every paragraph fits one screen
+#   gre-issue-practice -s        count topics that have for/against pairs
+#   gre-issue-practice -h        show help
+#   gre-issue-practice --build   rebuild topics from ETS's pool PDF
+#
+# After the topic is shown you get a menu: preview the for essay, the against
+# essay, or the balanced essay, then press Enter to type whichever is loaded.
+#
+# Installed as a symlink, this finds the real script and its data/ directory.
+
+# Resolve symlinks without relying on GNU readlink -f.
+self="${BASH_SOURCE[0]}"
+while [ -L "$self" ]; do
+  dir="$(cd -P "$(dirname "$self")" && pwd)"
+  self="$(readlink "$self")"
+  case "$self" in
+    /*) ;;
+    *) self="$dir/$self" ;;
+  esac
+done
+root="$(cd -P "$(dirname "$self")" && pwd)"
+
+py="$root/gre_issue_practice.py"
+if [ ! -f "$py" ]; then
+  echo "gre-issue-practice: cannot find gre_issue_practice.py next to $self" >&2
+  echo "Reinstall with ./install.sh from the repository root." >&2
+  exit 1
+fi
+
+arg="${1:-}"
+
+case "$arg" in
+  -l|--list|list)   python3 "$py" list;  exit 0 ;;
+  -c|--check|check) python3 "$py" check; exit $? ;;
+  -s|--stats|stats) python3 "$py" stats; exit 0 ;;
+  -h|--help|help)   python3 "$py" help;  exit 0 ;;
+  -b|--build|build) shift; python3 "$py" build "${1:-}"; exit $? ;;
+  "")               python3 "$py" next  || exit $? ;;
+  *)                python3 "$py" next "$arg" || exit $? ;;
+esac
+
+# The engine owns this path; ask it rather than guessing.
+cache="$(python3 -c 'import gre_issue_practice as g; print(g.CACHE_PATH)' 2>/dev/null || true)"
+if [ -z "$cache" ]; then
+  cache="${XDG_CACHE_HOME:-$HOME/.cache}/gre-issue-practice/typetest_gre.txt"
+fi
+if [ ! -f "$cache" ]; then
+  echo "gre-issue-practice: no essay was written to $cache" >&2
+  exit 1
+fi
+
+# Page the preview when we own the terminal; dump it otherwise so piping works.
+show_essay() {
+  if [ -t 1 ]; then
+    bat --style=plain --paging=always "$cache" 2>/dev/null || cat "$cache"
+  else
+    bat --style=plain --paging=never "$cache" 2>/dev/null || cat "$cache"
+  fi
+}
+
+while true; do
+  echo
+  python3 "$py" menu || break
+  printf '> '
+  choice=""
+  read -r choice || break
+  case "$choice" in
+    1|2|3)
+      echo
+      if python3 "$py" preview "$choice"; then
+        show_essay
+      fi
+      ;;
+    "") break ;;
+    *) printf 'Choose 1, 2, 3, or press Enter to start typing.\n' ;;
+  esac
+done
+
+echo
+font="${GRE_PRACTICE_FONT:-18}"
+if command -v kitty >/dev/null 2>&1; then
+  kitty @ set-font-size "$font" 2>/dev/null || true
+  restore_font() { kitty @ set-font-size 0 2>/dev/null || true; }
+  trap restore_font EXIT INT TERM
+fi
+
+if ! command -v tt >/dev/null 2>&1; then
+  echo "gre-issue-practice: 'tt' (ttyper) is not installed." >&2
+  echo "Install it with:  cargo install ttyper" >&2
+  echo "The essay is ready at: $cache" >&2
+  exit 1
+fi
+
+bat "$cache" 2>/dev/null | tt -notheme

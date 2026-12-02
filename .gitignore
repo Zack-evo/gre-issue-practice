@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Local data & runtime state
+*.pdf
+data/*.pdf
+typetest*.txt
+*.csv
+
+# Editor / OS
+.DS_Store
+*.swp
+.idea/
+.vscode/
